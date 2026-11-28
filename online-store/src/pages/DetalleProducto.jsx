@@ -1,12 +1,11 @@
 import { Link, useParams } from "react-router-dom";
-import { prendasDePrueba } from "../data/prendasDePrueba";
 import AgregarABolsa from "../components/AgregarABolsa";
 
-export default function DetalleProducto({ bolsa, agregarABolsa }) {
+export default function DetalleProducto({ productos, bolsa, agregarABolsa }) {
   const { id } = useParams();
-  const prenda = prendasDePrueba.find((item) => item.id === Number(id));
+  const prenda = productos.find((item) => item.id === Number(id));
 
-  if (!prenda) {
+  if (!prenda || prenda.activo === false) {
     return (
       <main className="pagina-detalle">
         <h1>Prenda no encontrada</h1>

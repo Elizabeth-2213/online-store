@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { calcularBolsa, formatoPrecio } from "../utils/calcularBolsa";
 
-export default function MiBolsa({ bolsa, cambiarCantidad, eliminarPrenda }) {
+export default function MiBolsa({ productos, bolsa, cambiarCantidad, eliminarPrenda }) {
   if (bolsa.length === 0) {
     return (
       <main className="pagina-bolsa">
@@ -12,7 +12,7 @@ export default function MiBolsa({ bolsa, cambiarCantidad, eliminarPrenda }) {
     );
   }
 
-  const { articulos, subtotal, envio, total } = calcularBolsa(bolsa);
+  const { articulos, subtotal, envio, total } = calcularBolsa(bolsa, productos);
 
   return (
     <main className="pagina-bolsa">

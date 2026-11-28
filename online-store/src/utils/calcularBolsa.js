@@ -1,8 +1,6 @@
-import { prendasDePrueba } from "../data/prendasDePrueba";
-
-export function calcularBolsa(bolsa) {
+export function calcularBolsa(bolsa, productos) {
   const articulos = bolsa.map(({ id, cantidad }) => {
-    const prenda = prendasDePrueba.find((producto) => producto.id === id);
+    const prenda = productos.find((producto) => producto.id === id);
     return { ...prenda, cantidad };
   });
 

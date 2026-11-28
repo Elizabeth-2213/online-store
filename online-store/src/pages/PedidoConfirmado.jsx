@@ -12,6 +12,7 @@ export default function PedidoConfirmado({ pedidos }) {
         <p>Este pedido de prueba ya no está en la sesión actual.</p>
         <div className="pedido-enlaces">
           <Link to="/mis-pedidos">Ver mis pedidos</Link>
+          <Link to="/admin">Ver resumen de prueba</Link>
           <Link to="/">Seguir comprando</Link>
         </div>
       </main>

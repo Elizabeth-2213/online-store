@@ -4,7 +4,7 @@ import { calcularBolsa, formatoPrecio } from "../utils/calcularBolsa";
 
 const metodosPago = ["Tarjeta", "Transferencia", "Pago contra entrega"];
 
-export default function Checkout({ bolsa, direcciones, confirmarPedido }) {
+export default function Checkout({ productos, bolsa, direcciones, confirmarPedido }) {
   const navigate = useNavigate();
   const predeterminada = direcciones.find((direccion) => direccion.predeterminada);
 
@@ -21,7 +21,7 @@ export default function Checkout({ bolsa, direcciones, confirmarPedido }) {
     );
   }
 
-  const { subtotal, envio, total } = calcularBolsa(bolsa);
+  const { subtotal, envio, total } = calcularBolsa(bolsa, productos);
   const direccionElegida = direcciones.find((direccion) => direccion.id === direccionId);
 
   function enviarPedido(evento) {

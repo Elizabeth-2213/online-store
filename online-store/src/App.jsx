@@ -13,6 +13,13 @@ import MisDirecciones from "./pages/MisDirecciones";
 import MisPedidos from "./pages/MisPedidos";
 import MiCuenta from "./pages/MiCuenta";
 import Acceso from "./pages/Acceso";
+import AdminResumen from "./pages/AdminResumen";
+import AdminPedidos from "./pages/AdminPedidos";
+import { cambiosPermitidos } from "./data/estadosPedido";
+import AdminProductos from "./pages/AdminProductos";
+import { categorias as nombresIniciales } from "./data/categorias";  
+import AdminCategorias from "./pages/AdminCategorias"; 
+import NoEncontrada from "./pages/NoEncontrada";
 import "./App.css";
 
 export default function App() {
@@ -20,6 +27,18 @@ export default function App() {
   const [direcciones, setDirecciones] = useState([]);
   const totalUnidades = bolsa.reduce((total, item) => total + item.cantidad, 0);
   const [pedidos, setPedidos] = useState([]);
+  const [productos, setProductos] = useState(prendasDePrueba);
+  const [categorias, setCategorias] = useState(() =>
+    nombresIniciales.map((nombre, indice) => ({
+      id: indice + 1,
+      nombre,
+      descripcion: "",
+      activa: true,
+    }))
+  );
+  const nombresCategoriasActivas = categorias
+    .filter((categoria) => categoria.activa)
+    .map((categoria) => categoria.nombre);
   const [perfil, setPerfil] = useState({
     nombre: "",
     apellidos: "",
@@ -46,7 +65,7 @@ export default function App() {
   }
 
   function cambiarCantidad(id, cambio) {
-    const prenda = prendasDePrueba.find((producto) => producto.id === id);
+    const prenda = productos.find((producto) => producto.id === id);
     if (!prenda) return;
 
     setBolsa((actual) =>
@@ -66,7 +85,7 @@ export default function App() {
   }
 
   function confirmarPedido(direccion, metodoPago) {
-    const { articulos, subtotal, envio, total } = calcularBolsa(bolsa);
+    const { articulos, subtotal, envio, total } = calcularBolsa(bolsa, productos);
     const folio = `HIL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     const pedido = {
@@ -92,40 +111,130 @@ export default function App() {
     return folio;
   }
 
-  function cancelarPedido(folio) {
+  function cambiarEstadoPedido(folio, nuevoEstado) {
     setPedidos((actuales) =>
       actuales.map((pedido) => {
-        if (pedido.folio === folio && pedido.estado === "Pendiente") {
-          return { ...pedido, estado: "Cancelado" };
-        }
+        if (pedido.folio !== folio) return pedido;
 
-        return pedido;
+        const opciones = cambiosPermitidos[pedido.estado];
+        if (!opciones.includes(nuevoEstado)) return pedido;
+
+        return { ...pedido, estado: nuevoEstado };
       })
+    );
+  }
+
+  function cancelarPedido(folio) {
+    cambiarEstadoPedido(folio, "Cancelado");
+  }
+
+  function guardarProducto(datos, idEnEdicion) {
+    setProductos((actuales) => {
+      if (idEnEdicion === null) {
+        const nuevoId = actuales.reduce(
+          (mayor, producto) => Math.max(mayor, producto.id),
+          0
+        ) + 1;
+
+        return [...actuales, { ...datos, id: nuevoId, activo: true }];
+      }
+
+      return actuales.map((producto) =>
+        producto.id === idEnEdicion ? { ...producto, ...datos } : producto
+      );
+    });
+
+    if (idEnEdicion !== null) {
+      setBolsa((actual) =>
+        actual.map((item) =>
+          item.id === idEnEdicion
+            ? { ...item, cantidad: Math.min(item.cantidad, datos.stock) }
+            : item
+        )
+      );
+    }
+  }
+
+  function desactivarProducto(id) {
+    setProductos((actuales) =>
+      actuales.map((producto) =>
+        producto.id === id ? { ...producto, activo: false } : producto
+      )
+    );
+
+    setBolsa((actual) => actual.filter((item) => item.id !== id));
+  }
+
+  function guardarCategoria(datos, idEnEdicion) {
+    if (idEnEdicion === null) {
+      setCategorias((actuales) => {
+        const nuevoId = actuales.reduce(
+          (mayor, categoria) => Math.max(mayor, categoria.id),
+          0
+        ) + 1;
+
+        return [...actuales, { ...datos, id: nuevoId, activa: true }];
+      });
+      return;
+    }
+
+    const anterior = categorias.find((categoria) => categoria.id === idEnEdicion);
+    if (!anterior) return;
+
+    setCategorias((actuales) =>
+      actuales.map((categoria) =>
+        categoria.id === idEnEdicion ? { ...categoria, ...datos } : categoria
+      )
+    );
+
+    if (anterior.nombre !== datos.nombre) {
+      setProductos((actuales) =>
+        actuales.map((producto) =>
+          producto.categoria === anterior.nombre
+            ? { ...producto, categoria: datos.nombre }
+            : producto
+        )
+      );
+    }
+  }
+
+  function desactivarCategoria(id) {
+    setCategorias((actuales) =>
+      actuales.map((categoria) =>
+        categoria.id === id ? { ...categoria, activa: false } : categoria
+      )
     );
   }
 
   return (
     <BrowserRouter>
       <Header totalUnidades={totalUnidades} />
-
+      <div className="contenido-tienda">
       <Routes>
         <Route
           path="/"
           element={
             <main>
               <Portada />
-              <Catalogo />
+              <Catalogo productos={productos} categorias={nombresCategoriasActivas} />
             </main>
           }
         />
         <Route
           path="/producto/:id"
-          element={<DetalleProducto bolsa={bolsa} agregarABolsa={agregarABolsa} />}
+          element={
+            <DetalleProducto
+              productos={productos}
+              bolsa={bolsa}
+              agregarABolsa={agregarABolsa}
+            />
+          }
         />
         <Route
           path="/bolsa"
           element={
             <MiBolsa
+              productos={productos}
               bolsa={bolsa}
               cambiarCantidad={cambiarCantidad}
               eliminarPrenda={eliminarPrenda}
@@ -145,6 +254,7 @@ export default function App() {
           path="/checkout"
           element={
             <Checkout
+              productos={productos}
               bolsa={bolsa}
               direcciones={direcciones}
               confirmarPedido={confirmarPedido}
@@ -167,11 +277,64 @@ export default function App() {
           path="/login" 
           element={<Acceso key="login" />} 
         />
+        <Route
+          path="/registro"
+          element={
+            <Acceso
+              key="registro"
+              registro
+              onRegistro={setPerfil}
+            />
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+          <AdminResumen 
+          pedidos={pedidos}
+          productos={productos}
+          />
+        }
+        />
+        <Route
+          path="/admin/pedidos"
+          element={
+            <AdminPedidos
+              pedidos={pedidos}
+              cambiarEstadoPedido={cambiarEstadoPedido}
+            />
+          }
+        />
+        <Route
+          path="/admin/productos"
+          element={
+            <AdminProductos 
+              productos={productos}
+              categorias={nombresCategoriasActivas}
+              guardarProducto={guardarProducto}
+              desactivarProducto={desactivarProducto}
+            />
+          }
+        />
+        <Route
+          path="/admin/categorias"
+          element={
+            <AdminCategorias
+              categorias={categorias}
+              guardarCategoria={guardarCategoria}
+              desactivarCategoria={desactivarCategoria}
+            />
+          }
+        />
         <Route 
-          path="/registro" 
-          element={<Acceso key="registro" registro />} 
+          path="*" 
+          element={
+          <NoEncontrada 
+          />
+        } 
         />
       </Routes>
+      </div>
     </BrowserRouter>
   );
 }

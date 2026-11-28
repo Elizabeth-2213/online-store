@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const valoresIniciales = {
   nombre: "",
@@ -10,7 +10,8 @@ const valoresIniciales = {
   confirmacion: "",
 };
 
-export default function Acceso({ registro = false }) {
+export default function Acceso({ registro = false, onRegistro}) {
+  const navigate = useNavigate();
   const [datos, setDatos] = useState(valoresIniciales);
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
@@ -47,10 +48,20 @@ export default function Acceso({ registro = false }) {
       return;
     }
 
+    if (registro) {
+      onRegistro({
+        nombre: datos.nombre.trim(),
+        apellidos: datos.apellidos.trim(),
+        email: datos.email.trim(),
+        telefono: datos.telefono.trim(),
+      });
+
+      navigate("/mi-cuenta", { replace: true });
+      return;
+    }
+
     setMensaje(
-      registro
-        ? "Formulario de registro validado. La creación de la cuenta está pendiente de conectar a la API."
-        : "Formulario de acceso validado. La verificación de la cuenta está pendiente de conectar a la API."
+      "Formulario de acceso validado. La verificación de la cuenta está pendiente de conectar a la API."
     );
   }
 

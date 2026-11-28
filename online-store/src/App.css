@@ -2,8 +2,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 18px 6%;
   border-bottom: 1px solid var(--hueso);
+  background: var(--blanco);
+}
+
+.contenido-tienda {
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
 
 .encabezado a,
@@ -18,18 +26,13 @@
 }
 
 .portada {
-  display: grind;
-  grid-template-columns: 45% 55%;
   min-height: 420px;
-}
-
-.portada-texto {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 24px;
-  padding: 48px 12%;
+  padding: 48px 6%;
   background: var(--oliva);
   color: var(--blanco);
 }
@@ -41,39 +44,24 @@
 }
 
 .boton-coleccion {
-  background: var(--hueso);
+  padding: 14px 22px;
+  background: var(--blanco);
+  color: var(--negro);
 }
 
-.boton-coleccion:hover {
+.boton-coleccion:hover,
+.boton-coleccion:focus-visible {
   background: var(--hueso);
-}
-
-.portada-foto {
-  background: var(--hueso) url("/portada-hilvana.jpg") center / cover no-repeat;
 }
 
 .catalogo {
   padding: 36px 6%;
+  background: var(--blanco);
 }
 
 .catalogo h2 {
   margin: 0;
   font: normal 2.5rem Georgia, serif;
-}
-
-@media (max-width: 700px) {
-  .portada {
-    grid-template-columns: 1fr;
-  }
-
-  .portada-foto {
-    grid-row: 1;
-    min-height: 250px;
-  }
-
-  .portada-texto {
-    padding: 28px 6%;
-  }
 }
 
 .catalogo-grid {
@@ -103,13 +91,6 @@
   color: var(--oliva);
 }
 
-@media (max-width: 700px) {
-  .catalogo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 12px;
-  }
-}
-
 .catalogo-cabecera {
   display: flex;
   align-items: center;
@@ -135,6 +116,7 @@
 
 .filtros-escritorio {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
@@ -160,13 +142,40 @@
 }
 
 @media (max-width: 700px) {
+  .encabezado {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 5%;
+  }
+
+  .encabezado .nav-tienda {
+    gap: 8px 16px;
+  }
+
+  .portada {
+    min-height: 280px;
+    padding: 28px 5%;
+  }
+
+  .catalogo {
+    padding: 24px 5%;
+  }
+
+  .catalogo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
   .catalogo-cabecera {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .buscador-prendas {
+  .buscador-prendas,
+  .filtro-movil select {
     width: 100%;
+    min-width: 0;
   }
 
   .filtros-escritorio {
@@ -538,3 +547,110 @@
 .form-perfil p:empty {
   margin: 0;
 }
+
+.pagina-acceso {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+}
+
+.pagina-acceso h1 {
+  margin: 0 0 24px;
+  font: normal clamp(2.4rem, 5vw, 3.5rem) / 1.1 Georgia, serif;
+}
+
+.form-acceso {
+  border-top: 3px solid var(--oliva);
+}
+
+.form-acceso .boton-agregar {
+  margin-top: 4px;
+}
+
+.pagina-admin {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 32px 6% 64px;
+}
+
+.pagina-admin h1 {
+  margin: 22px 0;
+  font: normal clamp(2.2rem, 5vw, 3.6rem) / 1.1 Georgia, serif;
+}
+
+.pagina-admin h2 {
+  margin: 32px 0 16px;
+  font: normal 1.8rem Georgia, serif;
+}
+
+.admin-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-indicadores > div {
+  padding: 20px;
+  background: var(--hueso);
+}
+
+.admin-indicadores dd {
+  margin: 10px 0 0;
+  font: normal clamp(1.8rem, 4vw, 2.7rem) Georgia, serif;
+}
+
+.admin-indicadores .indicador-ventas {
+  background: var(--oliva);
+  color: var(--blanco);
+}
+
+.admin-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-tabla th,
+.admin-tabla td {
+  padding: 12px;
+  border-bottom: 1px solid var(--hueso);
+  text-align: left;
+}
+
+.admin-tabla th {
+  background: var(--hueso);
+}
+
+.admin-prenda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-prenda img {
+  width: 46px;
+  height: 58px;
+  object-fit: cover;
+}
+
+@media (max-width: 700px) {
+  .admin-indicadores {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-filtro {
+  display: grid;
+  gap: 6px;
+  max-width: 260px;
+  margin-bottom: 20px;
+}
+
+.admin-filtro select {
+  padding: 10px 12px;
+  border: 1px solid var(--oliva);
+  border-radius: 4px;
+  background: var(--blanco);
+  color: var(--negro);
+  font: inherit;
+}
+

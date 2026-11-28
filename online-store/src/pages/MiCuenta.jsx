@@ -46,6 +46,12 @@ export default function MiCuenta({ perfil, setPerfil }) {
     <main className="pagina-bolsa">
       <h1>Mi cuenta</h1>
 
+      <p>
+        <Link to="/login">Iniciar sesión</Link>
+        {" · "}
+        <Link to="/registro">Crear cuenta</Link>
+      </p>
+
       <nav className="menu-cuenta" aria-label="Secciones de mi cuenta">
         <Link to="/mi-cuenta" aria-current="page">Perfil</Link>
         <Link to="/direcciones">Mis direcciones</Link>

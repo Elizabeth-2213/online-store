@@ -1,22 +1,20 @@
 import { useState } from "react";
 import ProductCard from "./ProductCard";
-import { prendasDePrueba } from "../data/prendasDePrueba";
-
-const categorias = ["Todas", "Vestidos", "Blusas", "Pantalones", "Sacos"];
 
 function normalizar(texto) {
   return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-export default function Catalogo() {
+export default function Catalogo({ productos, categorias }) {
+  const filtrosCategoria = ["Todas", ...categorias];
   const [busqueda, setBusqueda] = useState("");
   const [categoria, setCategoria] = useState("Todas");
 
-  const prendasVisibles = prendasDePrueba.filter((prenda) => {
+  const prendasVisibles = productos.filter((prenda) => {
     const coincideCategoria = categoria === "Todas" || prenda.categoria === categoria;
     const coincideNombre = normalizar(prenda.nombre).includes(normalizar(busqueda));
 
-    return coincideCategoria && coincideNombre;
+    return prenda.activo !== false && coincideCategoria && coincideNombre;
   });
 
   function limpiarFiltros() {
@@ -40,7 +38,7 @@ export default function Catalogo() {
       </div>
 
       <div className="filtros-escritorio" role="group" aria-label="Categorías">
-        {categorias.map((opcion) => (
+        {filtrosCategoria.map((opcion) => (
           <button
             key={opcion}
             type="button"
@@ -58,7 +56,7 @@ export default function Catalogo() {
           value={categoria}
           onChange={(evento) => setCategoria(evento.target.value)}
         >
-          {categorias.map((opcion) => (
+          {filtrosCategoria.map((opcion) => (
             <option key={opcion} value={opcion}>{opcion}</option>
           ))}
         </select>
