@@ -1,0 +1,38 @@
+export const prendasDePrueba = [
+  {
+    id: 1,
+    nombre: "Vestido Brisa",
+    precio: 799,
+    categoria: "Vestidos",
+    imagen: "/prendas/vestido-brisa.jpg",
+    descripcion: "Vestido ligero con estampado botánico y falda fluida.",
+    stock: 4,
+  },
+  {
+    id: 2,
+    nombre: "Blusa Alba",
+    precio: 449,
+    categoria: "Blusas",
+    imagen: "/prendas/blusa-alba.jpg",
+    descripcion: "Blusa de manga larga con cuello camisero y corte relajado.",
+    stock: 8,
+  },
+  {
+    id: 3,
+    nombre: "Pantalón Duna",
+    precio: 649,
+    categoria: "Pantalones",
+    imagen: "/prendas/pantalon-duna.jpg",
+    descripcion: "Pantalón de tiro alto y pierna amplia en tono arena.",
+    stock: 3,
+  },
+  {
+    id: 4,
+    nombre: "Saco Olivo",
+    precio: 899,
+    categoria: "Sacos",
+    imagen: "/prendas/saco-olivo.jpg",
+    descripcion: "Saco de corte recto con solapas en tono oliva.",
+    stock: 0,
+  },
+];
