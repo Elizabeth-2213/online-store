@@ -18,7 +18,7 @@ export default function Perfil() {
     setErr(er);
     if (Object.keys(er).length) return;
     actualizarPerfil(f);
-    notificar("Perfil actualizado");
+    notificar("Cambios guardados en esta sesión.");
   };
   const campo = (k, label) => (
     <label>{label}<input value={f[k]} onChange={set(k)} />{err[k] && <small className="msg-error">{err[k]}</small>}</label>

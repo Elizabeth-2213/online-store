@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { categoriasIni, productosIni, usuariosIni } from "../data/mock";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { categoriasIni, productosIni } from "../data/mock";
+import useAgendaDirecciones from "../hooks/useAgendaDirecciones";
+import { pedirApi } from "../services/hilvanaApi";
 
 const Ctx = createContext();
 export const useApp = () => useContext(Ctx);
@@ -14,14 +16,23 @@ function useLS(key, inicial) {
 const nextId = (lista) => Math.max(0, ...lista.map((x) => x.id)) + 1;
 export const envioDe = (subtotal) => (subtotal === 0 ? 0 : subtotal < 999 ? 99 : 0);
 
+const claveSesion = "hilvana.july.sesion";
+
+function leerSesion() {
+  try {
+    const sesion = JSON.parse(sessionStorage.getItem(claveSesion));
+    return sesion?.token && sesion.usuario?.id ? sesion : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AppProvider({ children }) {
-  const [usuarios, setUsuarios] = useLS("h_usuarios", usuariosIni);
-  const [sesionId, setSesionId] = useLS("h_sesion", null);
+  const [sesion, setSesion] = useState(leerSesion);
   const [productos, setProductos] = useLS("h_productos", productosIni);
   const [categorias, setCategorias] = useLS("h_categorias", categoriasIni);
-  const [carritos, setCarritos] = useLS("h_carritos", {});
-  const [direcciones, setDirecciones] = useLS("h_direcciones", []);
-  const [pedidos, setPedidos] = useLS("h_pedidos", []);
+  const [carritos, setCarritos] = useLS("h_carritos_api", {});
+  const [pedidos, setPedidos] = useLS("h_pedidos_api", []);
   const [aviso, setAviso] = useState("");
 
   const notificar = (msg) => {
@@ -29,24 +40,35 @@ export function AppProvider({ children }) {
     setTimeout(() => setAviso(""), 2200);
   };
 
-  const usuario = usuarios.find((u) => u.id === sesionId) || null;
+  const usuario = sesion?.usuario ?? null;
+  const sesionId = usuario?.id;
+  function guardarSesion(nueva) {
+    sessionStorage.setItem(claveSesion, JSON.stringify(nueva));
+    setSesion(nueva);
+  }
 
-  const registro = (d) => {
-    if (usuarios.some((u) => u.email.toLowerCase() === d.email.toLowerCase()))
-      return { ok: false, error: "Ese correo ya está registrado." };
-    const nuevo = { ...d, id: nextId(usuarios), rol: "Cliente", fechaRegistro: new Date().toISOString(), activo: true };
-    setUsuarios((l) => [...l, nuevo]);
-    setSesionId(nuevo.id);
-    return { ok: true };
-  };
-  const login = (email, password) => {
-    const u = usuarios.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.password === password && x.activo);
-    if (!u) return { ok: false, error: "Correo o contraseña incorrectos." };
-    setSesionId(u.id);
-    return { ok: true, usuario: u };
-  };
-  const logout = () => setSesionId(null);
-  const actualizarPerfil = (d) => setUsuarios((l) => l.map((u) => (u.id === sesionId ? { ...u, ...d } : u)));
+  const logout = useCallback(() => {
+    sessionStorage.removeItem(claveSesion);
+    setSesion(null);
+  }, []);
+  const invalidarSesion = useCallback((tokenVencido) => {
+    if (leerSesion()?.token === tokenVencido) logout();
+  }, [logout]);
+  const agenda = useAgendaDirecciones(sesion?.token, invalidarSesion);
+
+  const registro = (datos) => pedirApi("/api/auth/registro", { metodo: "POST", datos });
+  async function login(email, password) {
+    const nueva = await pedirApi("/api/auth/login", { metodo: "POST", datos: { email, password } });
+    if (typeof nueva.token !== "string" || !nueva.token || !nueva.usuario?.id) {
+      throw new Error("La API no devolvió los datos de la sesión.");
+    }
+    guardarSesion(nueva);
+    return nueva.usuario;
+  }
+
+  const actualizarPerfil = (datos) => guardarSesion({
+    ...sesion, usuario: { ...usuario, ...datos },
+  });
 
   const setCart = (fn) => setCarritos((c) => ({ ...c, [sesionId]: fn(c[sesionId] || []) }));
   const items = (usuario ? carritos[usuario.id] || [] : [])
@@ -78,22 +100,10 @@ export function AppProvider({ children }) {
   };
   const quitarDelCarrito = (productoId) => setCart((l) => l.filter((i) => i.productoId !== productoId));
 
-  const misDirecciones = direcciones.filter((d) => d.usuarioId === sesionId);
-  const guardarDireccion = (d) => {
-    const id = d.id || nextId(direcciones);
-    let lista = d.id
-      ? direcciones.map((x) => (x.id === d.id ? { ...x, ...d } : x))
-      : [...direcciones, { ...d, id, usuarioId: sesionId }];
-    if (d.predeterminada || misDirecciones.length === 0) {
-      lista = lista.map((x) => (x.usuarioId === sesionId ? { ...x, predeterminada: x.id === id } : x));
-    }
-    setDirecciones(lista);
-  };
-  const eliminarDireccion = (id) => setDirecciones((l) => l.filter((d) => d.id !== id));
-
   const misPedidos = pedidos.filter((p) => p.usuarioId === sesionId).sort((a, b) => b.id - a.id);
   const crearPedido = (direccionId, metodoPago) => {
-    const dir = direcciones.find((d) => d.id === direccionId);
+    const dir = agenda.misDirecciones.find((d) => d.id === direccionId);
+    if (!usuario || !items.length || !dir) return null;
     const id = nextId(pedidos);
     const pedido = {
       id, folio: "VEL-" + String(id).padStart(4, "0"), usuarioId: sesionId, direccionId, direccion: dir,
@@ -133,7 +143,7 @@ export function AppProvider({ children }) {
     usuario, registro, login, logout, actualizarPerfil,
     productos, categorias, items, cantidadTotal, subtotal, costoEnvio, total,
     agregarAlCarrito, cambiarCantidad, quitarDelCarrito,
-    misDirecciones, guardarDireccion, eliminarDireccion,
+    ...agenda,
     pedidos, misPedidos, crearPedido, cambiarEstado,
     guardarProducto, alternarProducto, guardarCategoria, alternarCategoria,
     notificar,

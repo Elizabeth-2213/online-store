@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "0" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://online-store-backend-d88r.onrender.com/api/auth/:path*"
+    },
+    {
+      "source": "/api/direcciones/:path*",
+      "destination": "https://online-store-backend-d88r.onrender.com/api/direcciones/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

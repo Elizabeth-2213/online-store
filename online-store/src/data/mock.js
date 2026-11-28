@@ -33,7 +33,3 @@ export const productosIni = NOMBRES.map((nombre, i) => ({
   activo: true,
   fechaAlta: new Date(2024, 0, i + 1).toISOString(),
 }));
-
-export const usuariosIni = [
-  { id: 1, nombre: "Admin", apellidos: "Hilvana", email: "admin@hilvana.com", telefono: "4640000000", password: "admin123", rol: "Administrador", fechaRegistro: new Date().toISOString(), activo: true },
-];
