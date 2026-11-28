@@ -23,9 +23,22 @@ import NoEncontrada from "./pages/NoEncontrada";
 import useDirecciones from "./hooks/useDirecciones";
 import "./App.css";
 
+const claveSesion = "hilvana.sesion";
+const perfilVacio = { nombre: "", apellidos: "", email: "", telefono: "" };
+
+function leerSesion() {
+  try {
+    const sesion = JSON.parse(sessionStorage.getItem(claveSesion));
+    return sesion?.token && sesion.usuario ? sesion : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const [sesion, setSesion] = useState(leerSesion);
   const [bolsa, setBolsa] = useState([]);
-  const agendaDirecciones = useDirecciones(sessionStorage.getItem("hilvana.accessToken"));
+  const agendaDirecciones = useDirecciones(sesion?.token);
   const totalUnidades = bolsa.reduce((total, item) => total + item.cantidad, 0);
   const [pedidos, setPedidos] = useState([]);
   const [productos, setProductos] = useState(prendasDePrueba);
@@ -40,12 +53,21 @@ export default function App() {
   const nombresCategoriasActivas = categorias
     .filter((categoria) => categoria.activa)
     .map((categoria) => categoria.nombre);
-  const [perfil, setPerfil] = useState({
-    nombre: "",
-    apellidos: "",
-    email: "",
-    telefono: "",
-  });
+  const [perfil, setPerfil] = useState(() => sesion?.usuario ?? perfilVacio);
+
+  function iniciarSesion(nuevaSesion) {
+    sessionStorage.setItem(claveSesion, JSON.stringify(nuevaSesion));
+    setSesion(nuevaSesion);
+    setPerfil(nuevaSesion.usuario);
+  }
+
+  function cerrarSesion() {
+    sessionStorage.removeItem(claveSesion);
+    setSesion(null);
+    setPerfil(perfilVacio);
+    setBolsa([]);
+    setPedidos([]);
+  }
 
   function agregarABolsa(prenda, cantidad) {
     setBolsa((actual) => {
@@ -269,11 +291,19 @@ export default function App() {
         />
         <Route
           path="/mi-cuenta"
-          element={<MiCuenta perfil={perfil} setPerfil={setPerfil} />}
+          element={
+            <MiCuenta
+              key={sesion?.usuario.id ?? "sin-sesion"}
+              sesion={sesion}
+              perfil={perfil}
+              setPerfil={setPerfil}
+              cerrarSesion={cerrarSesion}
+            />
+          }
         />
         <Route 
           path="/login" 
-          element={<Acceso key="login" />} 
+          element={<Acceso key="login" onInicioSesion={iniciarSesion} />}
         />
         <Route
           path="/registro"
@@ -281,7 +311,7 @@ export default function App() {
             <Acceso
               key="registro"
               registro
-              onRegistro={setPerfil}
+              onInicioSesion={iniciarSesion}
             />
           }
         />

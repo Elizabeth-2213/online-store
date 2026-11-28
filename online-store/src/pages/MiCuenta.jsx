@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-export default function MiCuenta({ perfil, setPerfil }) {
+export default function MiCuenta({ sesion, perfil, setPerfil, cerrarSesion }) {
   const [formulario, setFormulario] = useState(perfil);
   const [mensaje, setMensaje] = useState("");
 
@@ -46,11 +46,15 @@ export default function MiCuenta({ perfil, setPerfil }) {
     <main className="pagina-bolsa">
       <h1>Mi cuenta</h1>
 
-      <p>
-        <Link to="/login">Iniciar sesión</Link>
-        {" · "}
-        <Link to="/registro">Crear cuenta</Link>
-      </p>
+      {sesion ? (
+        <button type="button" onClick={cerrarSesion}>Cerrar sesión</button>
+      ) : (
+        <p>
+          <Link to="/login">Iniciar sesión</Link>
+          {" · "}
+          <Link to="/registro">Crear cuenta</Link>
+        </p>
+      )}
 
       <nav className="menu-cuenta" aria-label="Secciones de mi cuenta">
         <Link to="/mi-cuenta" aria-current="page">Perfil</Link>

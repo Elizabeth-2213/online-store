@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { iniciarSesion, registrarCuenta } from "../services/authApi";
 
 const valoresIniciales = {
   nombre: "",
@@ -10,11 +11,17 @@ const valoresIniciales = {
   confirmacion: "",
 };
 
-export default function Acceso({ registro = false, onRegistro}) {
+export default function Acceso({ registro = false, onInicioSesion }) {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const destino = state?.destino === "/direcciones" ? "/direcciones" : "/mi-cuenta";
   const [datos, setDatos] = useState(valoresIniciales);
-  const [mensaje, setMensaje] = useState("");
+  const [mensaje, setMensaje] = useState(state?.mensaje ?? "");
   const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const solicitud = useRef(null);
+
+  useEffect(() => () => solicitud.current?.abort(), []);
 
   function actualizarCampo(evento) {
     const { name, value } = evento.target;
@@ -23,8 +30,9 @@ export default function Acceso({ registro = false, onRegistro}) {
     setError("");
   }
 
-  function enviarFormulario(evento) {
+  async function enviarFormulario(evento) {
     evento.preventDefault();
+    if (enviando) return;
     setError("");
     setMensaje("");
 
@@ -48,28 +56,39 @@ export default function Acceso({ registro = false, onRegistro}) {
       return;
     }
 
-    if (registro) {
-      onRegistro({
-        nombre: datos.nombre.trim(),
-        apellidos: datos.apellidos.trim(),
-        email: datos.email.trim(),
-        telefono: datos.telefono.trim(),
-      });
-
-      navigate("/mi-cuenta", { replace: true });
-      return;
+    const controller = new AbortController();
+    solicitud.current = controller;
+    setEnviando(true);
+    try {
+      const credenciales = { email: datos.email.trim(), password: datos.password };
+      if (registro) {
+        await registrarCuenta({
+          ...credenciales,
+          nombre: datos.nombre.trim(),
+          apellidos: datos.apellidos.trim(),
+          telefono: datos.telefono.trim(),
+        }, controller.signal);
+        navigate("/login", {
+          replace: true,
+          state: { destino, mensaje: "Tu cuenta ya está registrada. Inicia sesión para continuar." },
+        });
+      } else {
+        const sesion = await iniciarSesion(credenciales, controller.signal);
+        onInicioSesion(sesion);
+        navigate(destino, { replace: true });
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error.message);
+    } finally {
+      if (!controller.signal.aborted) setEnviando(false);
     }
-
-    setMensaje(
-      "Formulario de acceso validado. La verificación de la cuenta está pendiente de conectar a la API."
-    );
   }
 
   return (
     <main className="pagina-acceso">
       <h1>{registro ? "Crear cuenta" : "Iniciar sesión"}</h1>
 
-      <form className="form-direccion form-acceso" onSubmit={enviarFormulario}>
+      <form className="form-direccion form-acceso" onSubmit={enviarFormulario} aria-busy={enviando}>
         {registro && (
           <>
             <label>
@@ -78,7 +97,7 @@ export default function Acceso({ registro = false, onRegistro}) {
                 name="nombre"
                 autoComplete="given-name"
                 value={datos.nombre}
-                onChange={actualizarCampo}
+                onChange={actualizarCampo} disabled={enviando}
                 required
               />
             </label>
@@ -89,7 +108,7 @@ export default function Acceso({ registro = false, onRegistro}) {
                 name="apellidos"
                 autoComplete="family-name"
                 value={datos.apellidos}
-                onChange={actualizarCampo}
+                onChange={actualizarCampo} disabled={enviando}
                 required
               />
             </label>
@@ -101,7 +120,7 @@ export default function Acceso({ registro = false, onRegistro}) {
                 name="telefono"
                 autoComplete="tel"
                 value={datos.telefono}
-                onChange={actualizarCampo}
+                onChange={actualizarCampo} disabled={enviando}
                 required
               />
             </label>
@@ -115,7 +134,7 @@ export default function Acceso({ registro = false, onRegistro}) {
             name="email"
             autoComplete={registro ? "email" : "username"}
             value={datos.email}
-            onChange={actualizarCampo}
+            onChange={actualizarCampo} disabled={enviando}
             required
           />
         </label>
@@ -126,8 +145,10 @@ export default function Acceso({ registro = false, onRegistro}) {
             type="password"
             name="password"
             autoComplete={registro ? "new-password" : "current-password"}
+            minLength={registro ? 8 : undefined}
+            maxLength={128}
             value={datos.password}
-            onChange={actualizarCampo}
+            onChange={actualizarCampo} disabled={enviando}
             required
           />
         </label>
@@ -140,7 +161,7 @@ export default function Acceso({ registro = false, onRegistro}) {
               name="confirmacion"
               autoComplete="new-password"
               value={datos.confirmacion}
-              onChange={actualizarCampo}
+              onChange={actualizarCampo} disabled={enviando}
               aria-invalid={datos.confirmacion !== "" && datos.confirmacion !== datos.password}
               required
             />
@@ -149,8 +170,8 @@ export default function Acceso({ registro = false, onRegistro}) {
 
         {error && <p role="alert">{error}</p>}
 
-        <button type="submit" className="boton-agregar">
-          {registro ? "Crear cuenta" : "Iniciar sesión"}
+        <button type="submit" className="boton-agregar" disabled={enviando}>
+          {enviando ? "Enviando…" : registro ? "Crear cuenta" : "Iniciar sesión"}
         </button>
 
         {mensaje && <p role="status">{mensaje}</p>}
@@ -158,7 +179,7 @@ export default function Acceso({ registro = false, onRegistro}) {
 
       <p>
         {registro ? "¿Ya tienes cuenta? " : "¿Primera vez en Hilvana? "}
-        <Link to={registro ? "/login" : "/registro"}>
+        <Link to={registro ? "/login" : "/registro"} state={{ destino }}>
           {registro ? "Inicia sesión" : "Crea tu cuenta"}
         </Link>
       </p>

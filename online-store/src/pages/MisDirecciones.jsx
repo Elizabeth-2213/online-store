@@ -85,7 +85,7 @@ export default function MisDirecciones({ agenda }) {
       <h1>Mis direcciones</h1>
 
       {estado === "sin-sesion" && (
-        <p><Link to="/login">Inicia sesión</Link> para ver tus direcciones guardadas.</p>
+        <p><Link to="/login" state={{ destino: "/direcciones" }}>Inicia sesión</Link> para ver tus direcciones guardadas.</p>
       )}
       {estado === "cargando" && <p role="status">Cargando direcciones…</p>}
       {estado === "error" && (
@@ -98,7 +98,7 @@ export default function MisDirecciones({ agenda }) {
       {error && estado === "listo" && (
         <p role="alert">
           {error.message}
-          {(error.estado === 401 || error.estado === 403) && <> <Link to="/login">Ir a iniciar sesión</Link></>}
+          {(error.estado === 401 || error.estado === 403) && <> <Link to="/login" state={{ destino: "/direcciones" }}>Ir a iniciar sesión</Link></>}
         </p>
       )}
 
