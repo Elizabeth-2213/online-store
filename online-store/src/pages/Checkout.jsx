@@ -4,11 +4,10 @@ import { calcularBolsa, formatoPrecio } from "../utils/calcularBolsa";
 
 const metodosPago = ["Tarjeta", "Transferencia", "Pago contra entrega"];
 
-export default function Checkout({ productos, bolsa, direcciones, confirmarPedido }) {
+export default function Checkout({ productos, bolsa, agenda, confirmarPedido }) {
   const navigate = useNavigate();
-  const predeterminada = direcciones.find((direccion) => direccion.predeterminada);
-
-  const [direccionId, setDireccionId] = useState(predeterminada?.id ?? "");
+  const { direcciones, estado, error, recargar } = agenda;
+  const [direccionId, setDireccionId] = useState(null);
   const [metodoPago, setMetodoPago] = useState("");
 
   if (bolsa.length === 0) {
@@ -22,7 +21,8 @@ export default function Checkout({ productos, bolsa, direcciones, confirmarPedid
   }
 
   const { subtotal, envio, total } = calcularBolsa(bolsa, productos);
-  const direccionElegida = direcciones.find((direccion) => direccion.id === direccionId);
+  const direccionElegida = direcciones.find((direccion) => direccion.id === direccionId)
+    ?? direcciones.find((direccion) => direccion.predeterminada);
 
   function enviarPedido(evento) {
     evento.preventDefault();
@@ -42,7 +42,17 @@ export default function Checkout({ productos, bolsa, direcciones, confirmarPedid
           <fieldset>
             <legend>Dirección de envío</legend>
 
-            {direcciones.length === 0 && (
+            {estado === "cargando" && <p role="status">Cargando direcciones…</p>}
+            {estado === "sin-sesion" && (
+              <p><Link to="/login">Inicia sesión</Link> para elegir tu dirección de envío.</p>
+            )}
+            {estado === "error" && (
+              <div>
+                <p role="alert">{error.message}</p>
+                <button type="button" onClick={recargar}>Reintentar</button>
+              </div>
+            )}
+            {estado === "listo" && direcciones.length === 0 && (
               <p>Agrega una dirección para poder confirmar tu pedido.</p>
             )}
 
@@ -52,12 +62,12 @@ export default function Checkout({ productos, bolsa, direcciones, confirmarPedid
                   type="radio"
                   name="direccion"
                   value={direccion.id}
-                  checked={direccionId === direccion.id}
+                  checked={direccionElegida?.id === direccion.id}
                   onChange={() => setDireccionId(direccion.id)}
                   required
                 />
                 <span>
-                  <strong>{direccion.alias}</strong>
+                  <strong>{direccion.alias || direccion.calle}</strong>
                   {direccion.predeterminada && " · Predeterminada"}
                   <br />
                   {direccion.calle} {direccion.numeroExterior}
@@ -69,9 +79,11 @@ export default function Checkout({ productos, bolsa, direcciones, confirmarPedid
               </label>
             ))}
 
-            <Link to="/direcciones">
-              {direcciones.length === 0 ? "Agregar dirección" : "Administrar direcciones"}
-            </Link>
+            {estado === "listo" && (
+              <Link to="/direcciones">
+                {direcciones.length === 0 ? "Agregar dirección" : "Administrar direcciones"}
+              </Link>
+            )}
           </fieldset>
 
           <fieldset>

@@ -1,179 +1,177 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const campos = [
-  { nombre: "alias", etiqueta: "Nombre de la dirección (por ejemplo, Casa)" },
-  { nombre: "calle", etiqueta: "Calle" },
-  { nombre: "numeroExterior", etiqueta: "Número exterior" },
-  { nombre: "numeroInterior", etiqueta: "Número interior", opcional: true },
-  { nombre: "colonia", etiqueta: "Colonia" },
-  { nombre: "ciudad", etiqueta: "Ciudad" },
-  { nombre: "estado", etiqueta: "Estado" },
-  { nombre: "codigoPostal", etiqueta: "Código postal" },
-  { nombre: "referencias", etiqueta: "Referencias", opcional: true },
+  { nombre: "alias", etiqueta: "Nombre de la dirección (por ejemplo, Casa)", maximo: 80 },
+  { nombre: "calle", etiqueta: "Calle", maximo: 150 },
+  { nombre: "numeroExterior", etiqueta: "Número exterior", maximo: 20 },
+  { nombre: "numeroInterior", etiqueta: "Número interior", maximo: 20, opcional: true },
+  { nombre: "colonia", etiqueta: "Colonia", maximo: 100 },
+  { nombre: "ciudad", etiqueta: "Ciudad", maximo: 100 },
+  { nombre: "estado", etiqueta: "Estado", maximo: 100 },
+  { nombre: "codigoPostal", etiqueta: "Código postal", maximo: 5 },
+  { nombre: "referencias", etiqueta: "Referencias", maximo: 300, opcional: true },
 ];
 
-const formularioVacio = Object.fromEntries(
-  campos.map((campo) => [campo.nombre, ""])
-);
+function datosDe(direccion) {
+  return Object.fromEntries(campos.map(({ nombre }) => [nombre, direccion[nombre]?.trim() ?? ""]));
+}
 
-export default function MisDirecciones({ direcciones, setDirecciones }) {
+const formularioVacio = datosDe({});
+
+export default function MisDirecciones({ agenda }) {
+  const { direcciones, estado, error: errorConsulta, recargar, guardar, eliminar } = agenda;
   const [formulario, setFormulario] = useState(formularioVacio);
   const [idEnEdicion, setIdEnEdicion] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
+  const [guardando, setGuardando] = useState(false);
 
   function limpiarFormulario() {
     setFormulario(formularioVacio);
     setIdEnEdicion(null);
-    setError("");
+    setError(null);
   }
 
-  function guardarDireccion(evento) {
+  async function aplicarCambio(cambio) {
+    if (guardando) return false;
+    setGuardando(true);
+    setError(null);
+    try {
+      await cambio();
+      return true;
+    } catch (error) {
+      setError(error);
+      return false;
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function guardarDireccion(evento) {
     evento.preventDefault();
-
-    const datos = Object.fromEntries(
-      campos.map(({ nombre }) => [nombre, formulario[nombre].trim()])
-    );
-
-    const faltante = campos.find(
-      (campo) => !campo.opcional && !datos[campo.nombre]
-    );
-
+    const datos = datosDe(formulario);
+    const faltante = campos.find((campo) => !campo.opcional && !datos[campo.nombre]);
     if (faltante) {
-      setError(`Completa el campo «${faltante.etiqueta}».`);
+      setError(new Error("Completa el campo «" + faltante.etiqueta + "»."));
       return;
     }
-
     if (!/^\d{5}$/.test(datos.codigoPostal)) {
-      setError("El código postal debe tener 5 dígitos.");
+      setError(new Error("El código postal debe tener 5 dígitos."));
       return;
     }
 
-    if (idEnEdicion === null) {
-      const id = crypto.randomUUID();
-
-      setDirecciones((actuales) => [
-        ...actuales,
-        { ...datos, id, predeterminada: actuales.length === 0 },
-      ]);
-    } else {
-      setDirecciones((actuales) =>
-        actuales.map((direccion) =>
-          direccion.id === idEnEdicion ? { ...direccion, ...datos } : direccion
-        )
-      );
-    }
-
-    limpiarFormulario();
+    if (await aplicarCambio(() => guardar(idEnEdicion, datos))) limpiarFormulario();
   }
 
   function editarDireccion(direccion) {
-    setFormulario(
-      Object.fromEntries(campos.map(({ nombre }) => [nombre, direccion[nombre]]))
-    );
+    setFormulario(datosDe(direccion));
     setIdEnEdicion(direccion.id);
-    setError("");
+    setError(null);
   }
 
-  function marcarPredeterminada(id) {
-    setDirecciones((actuales) =>
-      actuales.map((direccion) => ({
-        ...direccion,
-        predeterminada: direccion.id === id,
-      }))
-    );
+  function marcarPredeterminada(direccion) {
+    return aplicarCambio(() => guardar(direccion.id, {
+      ...datosDe(direccion),
+      predeterminada: true,
+    }));
   }
 
-  function eliminarDireccion(id) {
-    setDirecciones((actuales) => {
-      const restantes = actuales.filter((direccion) => direccion.id !== id);
-
-      if (restantes.length > 0 && !restantes.some((d) => d.predeterminada)) {
-        return restantes.map((direccion, indice) => ({
-          ...direccion,
-          predeterminada: indice === 0,
-        }));
-      }
-
-      return restantes;
-    });
-
-    if (id === idEnEdicion) limpiarFormulario();
+  async function eliminarDireccion(id) {
+    if (await aplicarCambio(() => eliminar(id)) && id === idEnEdicion) limpiarFormulario();
   }
 
   return (
-    <main className="pagina-bolsa">
+    <main className="pagina-bolsa" aria-busy={estado === "cargando" || guardando}>
       <h1>Mis direcciones</h1>
 
-      <div className="bolsa-grid">
-        <section aria-label="Direcciones guardadas">
-          {direcciones.length === 0 && <p>Aún no tienes direcciones guardadas.</p>}
+      {estado === "sin-sesion" && (
+        <p><Link to="/login">Inicia sesión</Link> para ver tus direcciones guardadas.</p>
+      )}
+      {estado === "cargando" && <p role="status">Cargando direcciones…</p>}
+      {estado === "error" && (
+        <div>
+          <p role="alert">{errorConsulta.message}</p>
+          <button type="button" className="boton-agregar" onClick={recargar}>Reintentar</button>
+        </div>
+      )}
+      {guardando && <p role="status">Guardando cambios…</p>}
+      {error && estado === "listo" && (
+        <p role="alert">
+          {error.message}
+          {(error.estado === 401 || error.estado === 403) && <> <Link to="/login">Ir a iniciar sesión</Link></>}
+        </p>
+      )}
 
-          {direcciones.map((direccion) => (
-            <article key={direccion.id} className="direccion-tarjeta">
-              <h2>{direccion.alias}</h2>
-              {direccion.predeterminada && <strong>Predeterminada</strong>}
+      {estado === "listo" && (
+        <div className="bolsa-grid">
+          <section aria-label="Direcciones guardadas">
+            {direcciones.length === 0 && <p>Aún no tienes direcciones guardadas.</p>}
+            {direcciones.map((direccion) => (
+              <article key={direccion.id} className="direccion-tarjeta">
+                <h2>{direccion.alias || direccion.calle}</h2>
+                {direccion.predeterminada && <strong>Predeterminada</strong>}
 
-              <p>
-                {direccion.calle} {direccion.numeroExterior}
-                {direccion.numeroInterior && `, int. ${direccion.numeroInterior}`}
-                <br />
-                Col. {direccion.colonia}, {direccion.ciudad}, {direccion.estado}
-                <br />
-                C.P. {direccion.codigoPostal}
-              </p>
+                <p>
+                  {direccion.calle} {direccion.numeroExterior}
+                  {direccion.numeroInterior && `, int. ${direccion.numeroInterior}`}
+                  <br />
+                  Col. {direccion.colonia}, {direccion.ciudad}, {direccion.estado}
+                  <br />
+                  C.P. {direccion.codigoPostal}
+                </p>
 
-              {direccion.referencias && <p>{direccion.referencias}</p>}
+                {direccion.referencias && <p>{direccion.referencias}</p>}
 
-              <div className="direccion-acciones">
-                <button type="button" onClick={() => editarDireccion(direccion)}>
-                  Editar
-                </button>
-                <button type="button" onClick={() => eliminarDireccion(direccion.id)}>
-                  Eliminar
-                </button>
-                {!direccion.predeterminada && (
-                  <button type="button" onClick={() => marcarPredeterminada(direccion.id)}>
-                    Usar como predeterminada
+                <div className="direccion-acciones">
+                  <button type="button" disabled={guardando} onClick={() => editarDireccion(direccion)}>
+                    Editar
                   </button>
-                )}
-              </div>
-            </article>
-          ))}
-        </section>
+                  <button type="button" disabled={guardando} onClick={() => eliminarDireccion(direccion.id)}>
+                    Eliminar
+                  </button>
+                  {!direccion.predeterminada && (
+                    <button type="button" disabled={guardando} onClick={() => marcarPredeterminada(direccion)}>
+                      Usar como predeterminada
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </section>
 
-        <form className="form-direccion" onSubmit={guardarDireccion}>
-          <h2>{idEnEdicion === null ? "Agregar dirección" : "Editar dirección"}</h2>
+          <form className="form-direccion" onSubmit={guardarDireccion}>
+            <h2>{idEnEdicion === null ? "Agregar dirección" : "Editar dirección"}</h2>
 
-          {campos.map(({ nombre, etiqueta, opcional }) => (
-            <label key={nombre}>
-              {etiqueta}{opcional && " (opcional)"}
-              <input
-                name={nombre}
-                value={formulario[nombre]}
-                required={!opcional}
-                inputMode={nombre === "codigoPostal" ? "numeric" : "text"}
-                maxLength={nombre === "codigoPostal" ? 5 : undefined}
-                onChange={(evento) => {
-                  const valor = evento.target.value;
-                  setFormulario((actual) => ({ ...actual, [nombre]: valor }));
-                }}
-              />
-            </label>
-          ))}
+            {campos.map(({ nombre, etiqueta, opcional, maximo }) => (
+              <label key={nombre}>
+                {etiqueta}{opcional && " (opcional)"}
+                <input
+                  name={nombre}
+                  value={formulario[nombre]}
+                  required={!opcional}
+                  disabled={guardando}
+                  inputMode={nombre === "codigoPostal" ? "numeric" : undefined}
+                  maxLength={maximo}
+                  onChange={(evento) => {
+                    const valor = evento.target.value;
+                    setFormulario((actual) => ({ ...actual, [nombre]: valor }));
+                  }}
+                />
+              </label>
+            ))}
 
-          {error && <p role="alert">{error}</p>}
-
-          <button className="boton-agregar" type="submit">
-            {idEnEdicion === null ? "Guardar dirección" : "Guardar cambios"}
-          </button>
-
-          {idEnEdicion !== null && (
-            <button type="button" onClick={limpiarFormulario}>
-              Cancelar edición
+            <button type="submit" className="boton-agregar" disabled={guardando}>
+              {idEnEdicion === null ? "Guardar dirección" : "Guardar cambios"}
             </button>
-          )}
-        </form>
-      </div>
+
+            {idEnEdicion !== null && (
+              <button type="button" disabled={guardando} onClick={limpiarFormulario}>
+                Cancelar edición
+              </button>
+            )}
+          </form>
+        </div>
+      )}
     </main>
   );
 }

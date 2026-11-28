@@ -20,11 +20,12 @@ import AdminProductos from "./pages/AdminProductos";
 import { categorias as nombresIniciales } from "./data/categorias";  
 import AdminCategorias from "./pages/AdminCategorias"; 
 import NoEncontrada from "./pages/NoEncontrada";
+import useDirecciones from "./hooks/useDirecciones";
 import "./App.css";
 
 export default function App() {
   const [bolsa, setBolsa] = useState([]);
-  const [direcciones, setDirecciones] = useState([]);
+  const agendaDirecciones = useDirecciones(sessionStorage.getItem("hilvana.accessToken"));
   const totalUnidades = bolsa.reduce((total, item) => total + item.cantidad, 0);
   const [pedidos, setPedidos] = useState([]);
   const [productos, setProductos] = useState(prendasDePrueba);
@@ -244,10 +245,7 @@ export default function App() {
         <Route
           path="/direcciones"
           element={
-            <MisDirecciones
-              direcciones={direcciones}
-              setDirecciones={setDirecciones}
-            />
+            <MisDirecciones agenda={agendaDirecciones} />
           }
         />
         <Route
@@ -256,7 +254,7 @@ export default function App() {
             <Checkout
               productos={productos}
               bolsa={bolsa}
-              direcciones={direcciones}
+              agenda={agendaDirecciones}
               confirmarPedido={confirmarPedido}
             />
           }
