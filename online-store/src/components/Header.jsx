@@ -87,8 +87,12 @@ export default function Header() {
               <div className="user-menu">
                 <small>Hola, {usuario.nombre}</small>
                 <Link to="/perfil" onClick={cerrar}>Mi perfil</Link>
-                <Link to="/pedidos" onClick={cerrar}>Mis pedidos</Link>
-                <Link to="/direcciones" onClick={cerrar}>Direcciones</Link>
+                {usuario.rol === "Cliente" && (
+                  <>
+                    <Link to="/pedidos" onClick={cerrar}>Mis pedidos</Link>
+                    <Link to="/direcciones" onClick={cerrar}>Direcciones</Link>
+                  </>
+                )}
                 {usuario.rol === "Administrador" && <Link to="/admin" onClick={cerrar}>Panel admin</Link>}
                 <button type="button" onClick={salir}>Cerrar sesión</button>
               </div>

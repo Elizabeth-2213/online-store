@@ -1,18 +1,16 @@
 import { useApp } from "../../context/AppContext";
 import Estado from "../../components/Estado";
-import { money, useCarga } from "../../utils/helpers";
+import { money } from "../../utils/helpers";
 
 export default function Resumen() {
-  const { pedidos, productos } = useApp();
-  const cargando = useCarga();
-  const ventas = pedidos.filter((p) => p.estado !== "Cancelado").reduce((s, p) => s + p.total, 0);
-  const bajos = productos.filter((p) => p.activo && p.stock <= 5);
+  const { resumenAdmin, resumenCargando, errorResumen } = useApp();
+  const bajos = resumenAdmin?.productosStockBajo ?? [];
 
   return (
-    <Estado cargando={cargando}>
+    <Estado cargando={resumenCargando} error={errorResumen} vacio={!resumenAdmin}>
       <div className="kpis">
-        <div className="kpi"><span>Total de pedidos</span><strong>{pedidos.length}</strong></div>
-        <div className="kpi"><span>Ventas totales</span><strong>{money(ventas)}</strong></div>
+        <div className="kpi"><span>Total de pedidos</span><strong>{resumenAdmin?.totalPedidos}</strong></div>
+        <div className="kpi"><span>Ventas totales</span><strong>{money(resumenAdmin?.totalVendido ?? 0)}</strong></div>
         <div className="kpi"><span>Stock bajo (5 o menos)</span><strong>{bajos.length}</strong></div>
       </div>
       <h3 className="sub">Productos con stock bajo</h3>

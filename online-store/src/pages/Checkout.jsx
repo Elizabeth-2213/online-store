@@ -10,15 +10,20 @@ const METODOS = ["Tarjeta", "Transferencia", "Pago contra entrega"];
 export default function Checkout() {
   const {
     items, subtotal, costoEnvio, total, misDirecciones, guardarDireccion, crearPedido,
-    direccionesCargando, errorDirecciones, recargarDirecciones,
+    carritoCargando, errorCarrito, direccionesCargando, errorDirecciones, recargarDirecciones,
   } = useApp();
   const [dirId, setDirId] = useState(null);
   const [metodo, setMetodo] = useState(METODOS[0]);
   const [nueva, setNueva] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
+  const [errorCompra, setErrorCompra] = useState("");
   const navigate = useNavigate();
 
   const direccionElegida = misDirecciones.find((d) => d.id === dirId)
     ?? misDirecciones.find((d) => d.predeterminada) ?? misDirecciones[0];
+
+  if (carritoCargando) return <p className="estado" role="status">Cargando carrito…</p>;
+  if (errorCarrito) return <p className="estado error" role="alert">{errorCarrito}</p>;
 
   if (items.length === 0)
     return (
@@ -28,11 +33,20 @@ export default function Checkout() {
       </section>
     );
 
-  const confirmar = () => {
-    if (!direccionElegida) return;
-    const pedido = crearPedido(direccionElegida.id, metodo);
-    if (pedido) navigate("/pedidos/" + pedido.id);
-  };
+  async function confirmar() {
+    if (!direccionElegida || confirmando) return;
+    setConfirmando(true);
+    setErrorCompra("");
+
+    try {
+      const pedido = await crearPedido(direccionElegida.id, metodo);
+      navigate("/pedidos/" + pedido.id);
+    } catch (error) {
+      setErrorCompra(error.message);
+    } finally {
+      setConfirmando(false);
+    }
+  }
 
   return (
     <section className="seccion">
@@ -77,7 +91,11 @@ export default function Checkout() {
             {items.map((i) => <div key={i.productoId}><span>{i.cantidad} × {i.producto.nombre}</span><span>{money(i.cantidad * i.producto.precio)}</span></div>)}
           </div>
           <ResumenCompra subtotal={subtotal} costoEnvio={costoEnvio} total={total} />
-          <button className="btn ancho" disabled={!direccionElegida || nueva} onClick={confirmar}>Confirmar pedido</button>
+          <button type="button" className="btn ancho"
+            disabled={!direccionElegida || nueva || confirmando} onClick={confirmar}>
+            {confirmando ? "Confirmando…" : "Confirmar pedido"}
+          </button>
+          {errorCompra && <p className="msg-error" role="alert">{errorCompra}</p>}
           {!direccionElegida && !direccionesCargando && !errorDirecciones && <small className="msg-error">Agrega una dirección para continuar.</small>}
         </aside>
       </div>
