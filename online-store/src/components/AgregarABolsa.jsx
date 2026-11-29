@@ -7,10 +7,14 @@ export default function AgregarABolsa({ prenda, enBolsa, agregarABolsa }) {
   const disponibles = Math.max(0, prenda.stock - enBolsa);
   const seleccion = Math.min(cantidad, disponibles);
 
-  function agregar() {
-    if (seleccion < 1) return;
+  const [enviando, setEnviando] = useState(false);
 
-    const resultado = agregarABolsa(prenda, seleccion);
+  async function agregar() {
+    if (seleccion < 1 || enviando) return;
+
+    setEnviando(true);
+    const resultado = await agregarABolsa(prenda, seleccion);
+    setEnviando(false);
     if (!resultado.ok) {
       if (!resultado.login) setMensaje(resultado.error);
       return;
@@ -50,7 +54,7 @@ export default function AgregarABolsa({ prenda, enBolsa, agregarABolsa }) {
       <button
         type="button"
         className="boton-agregar"
-        disabled={disponibles === 0}
+        disabled={disponibles === 0 || enviando}
         onClick={agregar}
       >
         {prenda.stock === 0

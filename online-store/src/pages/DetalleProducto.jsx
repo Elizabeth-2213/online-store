@@ -19,8 +19,8 @@ export default function DetalleProducto() {
     );
   }
 
-  function agregarABolsa(item, cantidad) {
-    const resultado = agregarAlCarrito(item.id, cantidad);
+  async function agregarABolsa(item, cantidad) {
+    const resultado = await agregarAlCarrito(item.id, cantidad);
     if (resultado.login) navigate("/login", { state: { desde: pathname } });
     return resultado;
   }

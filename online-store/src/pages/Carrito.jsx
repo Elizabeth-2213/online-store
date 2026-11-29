@@ -2,17 +2,20 @@ import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import ResumenCompra from "../components/Resumen";
 import Estado from "../components/Estado";
-import { money, useCarga } from "../utils/helpers";
+import { money } from "../utils/helpers";
 
 export default function Carrito() {
-  const { items, subtotal, costoEnvio, total, cambiarCantidad, quitarDelCarrito } = useApp();
-  const cargando = useCarga();
+  const {
+    items, subtotal, costoEnvio, total, cambiarCantidad, quitarDelCarrito,
+    carritoCargando, errorCarrito,
+  } = useApp();
+
   const navigate = useNavigate();
 
   return (
     <section className="seccion">
       <h2 className="titulo-seccion">Mi carrito</h2>
-      <Estado cargando={cargando} vacio={items.length === 0} mensajeVacio="Tu carrito está vacío.">
+      <Estado cargando={carritoCargando} error={errorCarrito} vacio={items.length === 0}>
         <div className="dos-col">
           <div className="lista">
             {items.map((i) => (
