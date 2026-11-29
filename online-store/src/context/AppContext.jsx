@@ -16,7 +16,7 @@ function useLS(key, inicial) {
 const nextId = (lista) => Math.max(0, ...lista.map((x) => x.id)) + 1;
 export const envioDe = (subtotal) => (subtotal === 0 ? 0 : subtotal < 999 ? 99 : 0);
 
-const claveSesion = "hilvana.july.sesion";
+const claveSesion = "hilvana.combinada.sesion";
 
 function leerSesion() {
   try {
@@ -29,10 +29,10 @@ function leerSesion() {
 
 export function AppProvider({ children }) {
   const [sesion, setSesion] = useState(leerSesion);
-  const [productos, setProductos] = useLS("h_productos", productosIni);
-  const [categorias, setCategorias] = useLS("h_categorias", categoriasIni);
-  const [carritos, setCarritos] = useLS("h_carritos_api", {});
-  const [pedidos, setPedidos] = useLS("h_pedidos_api", []);
+  const [productos, setProductos] = useLS("hilvana.combinada.productos", productosIni);
+  const [categorias, setCategorias] = useLS("hilvana.combinada.categorias", categoriasIni);
+  const [carritos, setCarritos] = useLS("hilvana.combinada.carritos", {});
+  const [pedidos, setPedidos] = useLS("hilvana.combinada.pedidos", []);
   const [aviso, setAviso] = useState("");
 
   const notificar = (msg) => {
@@ -90,7 +90,6 @@ export function AppProvider({ children }) {
         ? l.map((i) => (i.productoId === productoId ? { ...i, cantidad: i.cantidad + cantidad } : i))
         : [...l, { productoId, cantidad }]
     );
-    notificar("Añadido al carrito");
     return { ok: true };
   };
   const cambiarCantidad = (productoId, cantidad) => {
@@ -106,7 +105,7 @@ export function AppProvider({ children }) {
     if (!usuario || !items.length || !dir) return null;
     const id = nextId(pedidos);
     const pedido = {
-      id, folio: "VEL-" + String(id).padStart(4, "0"), usuarioId: sesionId, direccionId, direccion: dir,
+      id, folio: "HIL-" + String(id).padStart(4, "0"), usuarioId: sesionId, direccionId, direccion: dir,
       fecha: new Date().toISOString(), subtotal, costoEnvio, total, metodoPago, estado: "Pendiente",
       detalles: items.map((i) => ({
         productoId: i.productoId, nombre: i.producto.nombre, imagenUrl: i.producto.imagenUrl,

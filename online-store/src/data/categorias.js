@@ -1,0 +1,1 @@
+export const categorias = ["Vestidos", "Blusas", "Pantalones", "Sacos", "Faldas"];

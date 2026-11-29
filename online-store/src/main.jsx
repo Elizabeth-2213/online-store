@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { AppProvider } from "./context/AppContext.jsx";
 import "./index.css";
+import "./tienda.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>

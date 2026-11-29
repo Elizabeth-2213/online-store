@@ -1,8 +1,8 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Home from "./pages/Home";
 import Catalogo from "./pages/Catalogo";
 import DetalleProducto from "./pages/DetalleProducto";
 import Login from "./pages/Login";
@@ -23,12 +23,19 @@ import AdminPedidos from "./pages/admin/AdminPedidos";
 const P = ({ children }) => <ProtectedRoute>{children}</ProtectedRoute>;
 
 export default function App() {
+  const { pathname } = useLocation();
+  const tienda = pathname === "/" || pathname === "/catalogo";
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <>
       <Header />
-      <main className="main">
+      <main className={tienda ? "main main-tienda" : "main"}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Catalogo inicio />} />
           <Route path="/catalogo" element={<Catalogo />} />
           <Route path="/producto/:id" element={<DetalleProducto />} />
           <Route path="/login" element={<Login />} />

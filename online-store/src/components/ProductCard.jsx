@@ -1,29 +1,13 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useApp } from "../context/AppContext";
-import { money } from "../utils/helpers";
+import { Link } from "react-router-dom";
 
-export default function ProductCard({ producto }) {
-  const { agregarAlCarrito, notificar } = useApp();
-  const navigate = useNavigate();
-  const loc = useLocation();
-  const agotado = producto.stock <= 0 || !producto.activo;
-
-  const agregar = () => {
-    const r = agregarAlCarrito(producto.id);
-    if (r.login) navigate("/login", { state: { desde: loc.pathname + loc.search } });
-    else if (!r.ok) notificar(r.error);
-  };
-
+export default function ProductCard({ id, nombre, precio, imagen }) {
   return (
-    <article className="card">
-      <Link to={`/producto/${producto.id}`} className="card-img">
-        <img src={producto.imagenUrl} alt={producto.nombre} loading="lazy" />
+    <article className="tarjeta-prenda">
+      <Link className="enlace-prenda" to={`/producto/${id}`}>
+        <img src={imagen} alt={nombre} />
+        <h3>{nombre}</h3>
+        <p>${precio} MXN</p>
       </Link>
-      <h3>{producto.nombre}</h3>
-      <div className="card-pie">
-        <span>{money(producto.precio)}</span>
-        <button className="btn mini" onClick={agregar} disabled={agotado}>{agotado ? "Agotado" : "Añadir"}</button>
-      </div>
     </article>
   );
 }
