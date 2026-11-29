@@ -8,7 +8,7 @@ function normalizar(texto) {
 }
 
 export default function Catalogo({ inicio = false }) {
-  const { productos, categorias } = useApp();
+  const { productos, categorias, cargandoCatalogo, errorCatalogo } = useApp();
   const [params, setParams] = useSearchParams();
   const busqueda = params.get("buscar") || "";
   const termino = normalizar(busqueda);
@@ -73,7 +73,10 @@ export default function Catalogo({ inicio = false }) {
           </select>
         </label>
 
-        {prendasVisibles.length ? (
+         {cargandoCatalogo ? <p role="status">Cargando prendas…</p>
+          : errorCatalogo ? <p role="alert">{errorCatalogo}</p>
+          : prendasVisibles.length ? 
+(
           <div className="catalogo-grid">
             {prendasVisibles.map((prenda) => (
               <ProductCard

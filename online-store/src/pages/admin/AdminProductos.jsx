@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import Estado from "../../components/Estado";
-import { money, useCarga } from "../../utils/helpers";
+import { money } from "../../utils/helpers";
 
 const vacio = { nombre: "", descripcion: "", precio: "", stock: "", imagenUrl: "", categoriaId: "" };
 
 export default function AdminProductos() {
-  const { productos, categorias, guardarProducto, alternarProducto } = useApp();
+  const {productos, categorias, guardarProducto, alternarProducto,cargandoCatalogo, errorCatalogo,} = useApp();
   const [f, setF] = useState(null);
   const [err, setErr] = useState({});
-  const cargando = useCarga();
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const enviar = (e) => {
+  const enviar = async(e) => {
     e.preventDefault();
     const er = {};
     if (!f.nombre.trim()) er.nombre = "Campo obligatorio";
@@ -22,8 +21,8 @@ export default function AdminProductos() {
     if (!f.imagenUrl.trim()) er.imagenUrl = "Escribe la URL de la imagen";
     setErr(er);
     if (Object.keys(er).length) return;
-    guardarProducto({ ...f, precio: Number(f.precio), stock: Number(f.stock), categoriaId: Number(f.categoriaId) });
-    setF(null);
+    const guardado = await guardarProducto({...f, precio: Number(f.precio), stock: Number(f.stock),categoriaId: Number(f.categoriaId),});
+    if (guardado) setF(null);
   };
   const campo = (k, label, type = "text") => (
     <label>{label}<input type={type} value={f[k]} onChange={set(k)} />{err[k] && <small className="msg-error">{err[k]}</small>}</label>
@@ -53,7 +52,7 @@ export default function AdminProductos() {
   return (
     <>
       <button className="btn" onClick={() => setF(vacio)}>+ Nuevo producto</button>
-      <Estado cargando={cargando} vacio={productos.length === 0} mensajeVacio="No hay productos registrados.">
+      <Estado cargando={cargandoCatalogo} error={errorCatalogo} vacio={productos.length === 0} mensajeVacio="No hay productos registrados.">
         <div className="scroll-x">
           <table className="tabla">
             <thead><tr><th></th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Estado</th><th></th></tr></thead>

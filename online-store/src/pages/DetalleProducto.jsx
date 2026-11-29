@@ -4,11 +4,17 @@ import { useApp } from "../context/AppContext";
 
 export default function DetalleProducto() {
   const { id } = useParams();
-  const { productos, categorias, items, agregarAlCarrito } = useApp();
+  const {
+    productos, categorias, items, agregarAlCarrito, cargandoCatalogo, errorCatalogo,
+  } = useApp();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const prenda = productos.find((item) => item.id === Number(id) && item.activo);
   const categoria = categorias.find((item) => item.id === prenda?.categoriaId && item.activa);
+
+
+  if (cargandoCatalogo) return <p className="estado" role="status">Cargando prenda…</p>;
+  if (errorCatalogo) return <p className="estado error" role="alert">{errorCatalogo}</p>;
 
   if (!prenda || !categoria) {
     return (

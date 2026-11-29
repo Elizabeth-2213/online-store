@@ -1,18 +1,16 @@
 import { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import Estado from "../../components/Estado";
-import { useCarga } from "../../utils/helpers";
 
 export default function AdminCategorias() {
-  const { categorias, guardarCategoria, alternarCategoria } = useApp();
+  const {categorias, guardarCategoria, alternarCategoria, cargandoCatalogo, errorCatalogo,} = useApp();
   const [f, setF] = useState(null);
   const [err, setErr] = useState("");
-  const cargando = useCarga();
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     if (!f.nombre.trim()) return setErr("El nombre es obligatorio");
-    guardarCategoria(f);
+    if (!(await guardarCategoria(f))) return;
     setF(null); setErr("");
   };
 
@@ -31,7 +29,7 @@ export default function AdminCategorias() {
   return (
     <>
       <button className="btn" onClick={() => setF({ nombre: "", descripcion: "" })}>+ Nueva categoría</button>
-      <Estado cargando={cargando} vacio={categorias.length === 0} mensajeVacio="No hay categorías registradas.">
+      <Estado cargando={cargandoCatalogo} error={errorCatalogo} vacio={categorias.length === 0} mensajeVacio="No hay categorías registradas.">
         <div className="scroll-x">
           <table className="tabla">
             <thead><tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
