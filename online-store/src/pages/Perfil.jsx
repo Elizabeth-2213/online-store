@@ -2,11 +2,22 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { emailOk } from "../utils/helpers";
 
+function datosDelPerfil({ nombre, apellidos, email, telefono }) {
+  return { nombre, apellidos, email, telefono };
+}
+
 export default function Perfil() {
   const { usuario, actualizarPerfil, notificar } = useApp();
-  const [f, setF] = useState({ nombre: usuario.nombre, apellidos: usuario.apellidos, email: usuario.email, telefono: usuario.telefono });
+  const [f, setF] = useState(() => datosDelPerfil(usuario));
   const [err, setErr] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  const hayCambios = Object.keys(f).some((campo) => f[campo] !== usuario[campo]);
+
+  function descartar() {
+    setF(datosDelPerfil(usuario));
+    setErr({});
+  }
 
   const enviar = (e) => {
     e.preventDefault();
@@ -31,7 +42,13 @@ export default function Perfil() {
         <div className="fila2">{campo("nombre", "Nombre")}{campo("apellidos", "Apellidos")}</div>
         {campo("email", "Correo")}
         {campo("telefono", "Teléfono")}
-        <button className="btn" type="submit">Guardar cambios</button>
+        <div className="acciones-perfil">
+          <button className="btn" type="submit">Guardar cambios</button>
+          <button className="btn claro" type="button" onClick={descartar}
+            disabled={!hayCambios && Object.keys(err).length === 0}>
+            Descartar cambios
+          </button>
+        </div>
       </form>
     </section>
   );

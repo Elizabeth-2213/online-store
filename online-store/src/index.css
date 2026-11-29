@@ -36,7 +36,8 @@ button, input, select { font-family: inherit; font-size: 1rem; }
 .user-menu a:hover, .user-menu button:hover { background: var(--suave); }
 .user-menu small { padding: 8px; color: #777; }
 
-.main { min-height: 70vh; max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; }
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.main { flex: 1; width: 100%; max-width:  1200px; margin: 0 auto; padding: 0 24px 60px; }
 .main.main-tienda { max-width: none; padding: 0 0 40px; }
 .main-tienda, .pagina-detalle { font-family: Arial, sans-serif; }
 .footer { text-align: center; padding: 28px; border-top: 1px solid var(--linea); font-size: .9rem; }
@@ -85,6 +86,14 @@ button, input, select { font-family: inherit; font-size: 1rem; }
 .estado.error { color: var(--rojo); }
 .aviso { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 10px 22px; border-radius: 999px; z-index: 50; }
 .grande { font-size: 5rem; }
+
+.menu-cuenta { display: flex; flex-wrap: wrap; padding-top: 24px; border-bottom: 1px solid var(--linea); }
+.cuenta-perfil .menu-cuenta { max-width: 520px; margin-inline: auto; }
+.menu-cuenta a { border-bottom: 2px solid transparent; padding: 10px 16px; }
+.menu-cuenta a:hover { background: var(--suave); }
+.menu-cuenta a[aria-current="page"] { background: var(--suave); border-bottom-color: var(--oliva); font-weight: 500; }
+.acciones-perfil { display: flex; flex-wrap: wrap; gap: 12px; }
+.acciones-perfil .btn { flex: 1 1 180px; }
 
 .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
 .tabs a { border: 1px solid var(--tinta); border-radius: 999px; padding: 6px 18px; }

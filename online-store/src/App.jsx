@@ -1,8 +1,10 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
+import CuentaLayout from "./components/CuentaLayout";
+import { useApp } from "./context/AppContext";
 import Catalogo from "./pages/Catalogo";
 import DetalleProducto from "./pages/DetalleProducto";
 import Login from "./pages/Login";
@@ -22,6 +24,11 @@ import AdminPedidos from "./pages/admin/AdminPedidos";
 
 const P = ({ children }) => <ProtectedRoute>{children}</ProtectedRoute>;
 
+function SoloInvitados() {
+  const { usuario } = useApp();
+  return usuario ? <Navigate to="/perfil" replace /> : <Outlet />;
+}
+
 export default function App() {
   const { pathname } = useLocation();
   const tienda = pathname === "/" || pathname === "/catalogo";
@@ -38,14 +45,18 @@ export default function App() {
           <Route path="/" element={<Catalogo inicio />} />
           <Route path="/catalogo" element={<Catalogo />} />
           <Route path="/producto/:id" element={<DetalleProducto />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/registro" element={<Registro />} />
+          <Route element={<SoloInvitados />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/registro" element={<Registro />} />
+          </Route>
           <Route path="/carrito" element={<P><Carrito /></P>} />
           <Route path="/checkout" element={<P><Checkout /></P>} />
-          <Route path="/pedidos" element={<P><MisPedidos /></P>} />
-          <Route path="/pedidos/:id" element={<P><PedidoDetalle /></P>} />
-          <Route path="/direcciones" element={<P><Direcciones /></P>} />
-          <Route path="/perfil" element={<P><Perfil /></P>} />
+          <Route element={<P><CuentaLayout /></P>}>
+            <Route path="/perfil" element={<Perfil />} />
+            <Route path="/direcciones" element={<Direcciones />} />
+            <Route path="/pedidos" element={<MisPedidos />} />
+            <Route path="/pedidos/:id" element={<PedidoDetalle />} />
+          </Route>
           <Route path="/admin" element={<ProtectedRoute admin><AdminLayout /></ProtectedRoute>}>
             <Route index element={<Resumen />} />
             <Route path="productos" element={<AdminProductos />} />
