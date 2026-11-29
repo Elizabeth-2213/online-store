@@ -1,0 +1,14 @@
+import { useEffect, useState } from "react";
+
+export const money = (n) => "$" + Number(n).toFixed(2);
+export const fecha = (iso) => new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+export const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+export function useCarga(ms = 300) {
+  const [cargando, setCargando] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setCargando(false), ms);
+    return () => clearTimeout(t);
+  }, [ms]);
+  return cargando;
+}
