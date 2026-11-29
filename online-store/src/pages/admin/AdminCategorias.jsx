@@ -32,20 +32,24 @@ export default function AdminCategorias() {
     <>
       <button className="btn" onClick={() => setF({ nombre: "", descripcion: "" })}>+ Nueva categoría</button>
       <Estado cargando={cargando} vacio={categorias.length === 0} mensajeVacio="No hay categorías registradas.">
-        <table className="tabla">
-          <thead><tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
-          <tbody>
-            {categorias.map((c) => (
-              <tr key={c.id}>
-                <td>{c.nombre}</td><td>{c.descripcion}</td><td>{c.activa ? "Activa" : "Inactiva"}</td>
-                <td className="acc-tabla">
-                  <button className="link" onClick={() => setF(c)}>Editar</button>
-                  <button className="link" onClick={() => alternarCategoria(c.id)}>{c.activa ? "Desactivar" : "Activar"}</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="scroll-x">
+          <table className="tabla">
+            <thead><tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              {categorias.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.nombre}</td><td>{c.descripcion}</td><td>{c.activa ? "Activa" : "Inactiva"}</td>
+                  <td>
+                    <div className="acc-tabla">
+                      <button type="button" className="accion-tabla" onClick={() => setF(c)}>Editar</button>
+                      <button type="button" className="accion-tabla" onClick={() => alternarCategoria(c.id)}>{c.activa ? "Desactivar" : "Activar"}</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Estado>
     </>
   );

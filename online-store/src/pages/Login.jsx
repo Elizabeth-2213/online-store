@@ -34,14 +34,14 @@ export default function Login() {
 
   return (
     <section className="seccion estrecha">
-      <h2 className="titulo-seccion">Iniciar sesión</h2>
+      <h2 className="titulo-seccion centro">Iniciar sesión</h2>
       <form className="form" onSubmit={enviar} noValidate aria-busy={enviando}>
         {state?.registro && <p role="status">Tu cuenta está lista. Inicia sesión para continuar.</p>}
         <label>Correo<input type="email" autoComplete="username" value={f.email} disabled={enviando} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
         <label>Contraseña<input type="password" autoComplete="current-password" value={f.password} disabled={enviando} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
         {error && <small className="msg-error" role="alert">{error}</small>}
         <button className="btn" type="submit" disabled={enviando}>{enviando ? "Entrando…" : "Entrar"}</button>
-        <p>¿No tienes cuenta? <Link to="/registro" className="link" state={{ desde }}>Regístrate</Link></p>
+        <p className="centro">¿No tienes cuenta? <Link to="/registro" className="link" state={{ desde }}>Regístrate</Link></p>
       </form>
     </section>
   );

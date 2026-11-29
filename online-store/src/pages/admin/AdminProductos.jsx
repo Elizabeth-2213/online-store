@@ -64,9 +64,11 @@ export default function AdminProductos() {
                   <td>{p.nombre}</td><td>{money(p.precio)}</td><td>{p.stock}</td>
                   <td>{categorias.find((c) => c.id === p.categoriaId)?.nombre}</td>
                   <td>{p.activo ? "Activo" : "Inactivo"}</td>
-                  <td className="acc-tabla">
-                    <button className="link" onClick={() => setF({ ...p, categoriaId: String(p.categoriaId) })}>Editar</button>
-                    <button className="link" onClick={() => alternarProducto(p.id)}>{p.activo ? "Desactivar" : "Activar"}</button>
+                  <td>
+                    <div className="acc-tabla">
+                      <button type="button" className="accion-tabla" onClick={() => setF({ ...p, categoriaId: String(p.categoriaId) })}>Editar</button>
+                      <button type="button" className="accion-tabla" onClick={() => alternarProducto(p.id)}>{p.activo ? "Desactivar" : "Activar"}</button>
+                    </div>
                   </td>
                 </tr>
               ))}
